@@ -1,0 +1,17 @@
+appium:
+  server_url: "http://127.0.0.1:4723"
+  startup_timeout_seconds: 45
+
+ios:
+  device_name: "iPhone Simulator"
+  udid: ""
+  platform_version: ""
+  app: ""
+  bundle_id: "com.apple.Preferences"
+  no_reset: true
+  new_command_timeout_seconds: 180
+  xcode_org_id: ""
+  xcode_signing_id: "iPhone Developer"
+  updated_wda_bundle_id: ""
+  use_preinstalled_wda: false
+  allow_provisioning_device_registration: false

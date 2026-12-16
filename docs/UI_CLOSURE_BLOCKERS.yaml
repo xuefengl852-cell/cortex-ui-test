@@ -1,0 +1,201 @@
+# 覆盖清单不是 pytest 通过结果；未走查的页面不能用猜测定位器冒充已自动化。
+groups:
+  - id: APP-TOGGLE
+    title: 十四项应用管理启停与双态持久化
+    scenarios:
+    - 停用
+    - 重复停用
+    - 停用后重进及重启
+    - 启用
+    - 重复启用
+    - 启用后重进及重启
+    - 身份和账户数量保持
+    - 其他十三项隔离
+    - 原状态恢复
+    status: 截至2026-11-30累计10项通过真机启停，历史批次5项加定向验收Teams、Notion、Zoom、Slack和Microsoft To Do；4项待验收
+    blocker: Gmail、Google Calendar、Google Drive和Google Contacts待完整验收
+    need: 继续在真实测试账号上验证剩余各项和原状态恢复
+    source: artifacts/app-toggle-20261130-fslc_2wx/todo-independent-restore.json
+  - id: LIVE-DEVICE-GATE
+    title: 本轮软件设置被硬件连接前置拦截
+    scenarios: [设备设置入口, 自动唤醒说明, 开始设置后的快捷指令]
+    status: 本轮实际提示设备未连接，请先连接设备
+    blocker: 当前App禁止未连接设备进入；本项目已明确排除连接与配对
+    need: 研发提供不依赖实体连接的软件测试入口或受控连接状态；不恢复实体硬件测试
+    source: artifacts/ui-completion-20261120/device-settings-requires-connection.png
+  - id: EMAIL-TIME
+    title: 验证码和锁定精确时间边界
+    scenarios: [注册验证码到期前, 注册验证码到期后, 改密验证码到期前, 改密验证码到期后, 五次错密锁定结束前, 五次错密锁定结束后]
+    status: 6条已有自动化，未通过精确验收
+    blocker: UI测量误差；历史锁定前提前允许登录需要服务端时间核对
+    need: 同一时钟的发码、到期、锁定起止和验证请求到达时刻，或受控测试时钟
+    source: tests/auth/global_app/test_global_email_code_policy_ui.py
+  - id: GOOGLE-BINDING
+    title: 四项 Google 完整绑定
+    scenarios:
+    - Gmail
+    - Google Calendar
+    - Google Contacts
+    - Google Drive
+    status: 四项自动化已有；最新Gmail弹层仍空白，原Gmail义务随后独立恢复；尚未通过启停
+    blocker: Safari根页可达但App内Gmail授权弹层仍空白加载，未到账号表单或新验证
+    need: App内完整授权URL可正常加载；后续实际出现官方身份验证再配合完成
+    source: tests/settings/global_app/test_global_app_binding_round_trip.py
+  - id: NOTION
+    title: Notion 工作区和页面授权
+    scenarios:
+    - Google SSO回到Notion
+    - 工作区选择
+    - 全部已允许页面授权
+    - 回调身份核验与断开重连
+    status: 2026-11-30 真机已验证专用工作区授权回调、账号身份、双态启停、重进和重启、断开重连，并恢复 14 项应用状态及退出测试账号
+    blocker: 本轮首次授权和断开后的重连均触发 Google 官方身份验证，由测试人员在手机完成后续跑
+    need: 遇到官方验证时保留原授权会话并由测试人员完成验证。脚本通过本地工作区配置核验后提交当前页面选择
+    source: artifacts/notion-usb-console-hlfoh3r6/notion-retry-observations.json
+  - id: PREPARED-BINDING
+    title: 六项接口准备后的无人值守UI
+    scenarios: [Gmail, Google Calendar, Google Contacts, Google Drive, Notion, 其他邮箱]
+    status: 6条测试端已实现，真实后端未接通
+    blocker: 已找到的Cortex和协议库不包含凭据保存、刷新和准备绑定的服务实现
+    need: user_center或loonadm服务实现、测试接口部署、凭据引用及相同环境的iOS测试包
+    source: tests/settings/global_app/test_global_prepared_bindings_ui.py
+  - id: GRANT-LIFECYCLE
+    title: 凭据生命周期及后端协议验证
+    scenarios: [Google令牌过期刷新一次, 服务商撤权, 权限不足, state校验失败, PKCE校验失败, 回调重放, HTTP5xx, 应答丢失与后端幂等]
+    status: 前三项四服务共12条集成用例；其余需实际后端接口补充
+    blocker: 真实服务未接通；纯UI无法证明服务端安全校验及请求幂等
+    need: 测试后端、受控provider和脱敏服务端证据；不撤销共享真实授权
+    source: tests/integration/test_prepared_binding_credentials.py
+  - id: PROVIDER-NEGATIVE
+    title: 第三方登录和应用授权负向分支
+    scenarios: [拒绝权限, 部分权限, 使用其他测试账号, 错误凭据, 无工作区权限, 管理员拒绝, 授权页切后台, 授权页杀进程, 网络中断, 回调失败恢复]
+    status: 尚未形成全服务的完整自动化矩阵
+    blocker: 缺少实际权限页和独立负向身份/租户；官方身份挑战仍需正式验证
+    need: 当前提供商页面走查、第二专用身份、受控权限和回调故障环境
+    source: docs/THIRD_PARTY_AUTH.md
+  - id: APPLE-FIRST
+    title: Apple 首次授权分支
+    scenarios: [分享邮箱, 隐藏邮箱, 切换专用身份, 系统验证取消及中断恢复]
+    status: 核心链路有人工辅助通过；首次分支尚未全自动化
+    blocker: 系统身份确认及首次状态不能靠普通App控件保证无人值守
+    need: 独立首次授权测试身份和官方支持的测试流程；不模拟生物识别
+    source: tests/auth/global_app/test_global_third_party_login_round_trip.py
+  - id: OTHER-MAIL-NEGATIVE
+    title: 其他邮箱负向表单
+    scenarios: [空字段, 非法邮箱, 错误客户端授权码, 自动识别失败, 重试与取消恢复, 当前版本支持时的手动服务器及端口SSL校验]
+    status: 正常完整绑定已通过；负向矩阵待当前表单走查
+    blocker: 错误提示和手动配置控件缺少真机验收基线
+    need: 目录恢复后走查表单；错误授权码仅对专用测试邮箱单次提交
+    source: mobile_ui/pages/loona/other_mail_authorization_page.py
+  - id: PROFILE-DRAFT
+    title: 个人档案未保存草稿中断
+    scenarios: [切后台未自动提交且可继续保存, 杀进程未自动提交且可继续保存]
+    status: 历史完整尝试在临时注册前置异常；11月23日注册主链路已通过，本组草稿切后台及杀进程分支尚未重新验收
+    blocker: 注册前置及原恢复义务已解除；本组仍须独立完成草稿恢复、保存、重启及注销邮箱复用的自然收尾
+    need: 使用临时注册账号运行并自动注销，不修改真实用户档案
+    source: tests/settings/global_app/test_global_personal_profile_interruption.py
+  - id: PROFILE-REENTRY
+    title: 个人档案确认重新录入
+    scenarios: [仍要更新后的App页面流程, 中途退出不误提交, 新资料保存后同一身份及摘要保持]
+    status: 确认后的页面待走查和补齐；已有保存及取消确认通过
+    blocker: 后续页面没有当前真机结构，不能猜测人脸/声纹页面定位器
+    need: 使用临时账号走查；实体识别与硬件行为继续排除
+    source: mobile_ui/pages/loona/personal_profile_page.py
+  - id: SHORTCUTS
+    title: 自动唤醒的快捷指令设置
+    scenarios: [开始设置后的系统页面, 快捷指令创建与取消, 返回App后的状态恢复]
+    status: 当前只覆盖说明页和返回，系统后续流程待走查
+    blocker: 缺少当前系统快捷指令页面基线；当前App设备连接前置阻止进入
+    need: 研发提供受控软件入口后走查系统流程；实体吸附及硬件唤醒结果不纳入
+    source: mobile_ui/pages/loona/device_settings_page.py
+  - id: ONBOARDING-FIRST
+    title: 新手引导首次状态
+    scenarios: [首次自动触发, 完成标记重启持久化, 同账号重复登录不重复引导, 不同新账号首次状态]
+    status: 设置回看已有通过；正式首次流程未验收
+    blocker: 此前测试包明确显示Debug旁路，回看不能证明首次触发
+    need: 关闭旁路的测试包和可重置新账号；硬件触发不纳入当前范围
+    source: docs/ONBOARDING.md
+  - id: MEDIA
+    title: 引导视频
+    scenarios: [真实播放进度, 暂停及继续, 前后台中断恢复, 离线加载失败, 损坏素材提示和重试]
+    status: 当前只断言容器可见，播放和异常流程未完整实现
+    blocker: 播放控件、媒体状态及错误预期未取得；仅容器截图不能证明播放成功
+    need: 当前播放器走查、可控素材和离线/损坏样本；声音质量需独立音频证据
+    source: tests/onboarding/global_app/test_global_product_guide_ui.py
+  - id: COMPATIBILITY
+    title: UI适配和无障碍
+    scenarios: [完整英文页面, 大字体, VoiceOver顺序, 第二机型及系统版本]
+    status: 尚未形成完整设备和语言矩阵
+    blocker: 既有回归集中于单台设备；语言切换通过不代表全部英文布局通过
+    need: 产品支持矩阵、第二测试设备及各语言页面验收基线
+    source: docs/ONBOARDING.md
+current_findings:
+  - 2026-11-30 Microsoft To Do单项正式用例完成授权、身份、双态启停和断开重连；收尾因Loona离开前台中断。后续独立真机恢复核对全部14项及重启保持，确认测试账号已退出。原Allure异常保留。
+  - 2026-11-30 Slack更新邮箱专用密码后，首次授权自动收码及双态启停通过。定向续验完成同账号断开重连、重进和重启后的状态保持、14项恢复及测试账号退出。证据artifacts/slack-email-console-2ykzqnks/slack-reconnect-observations.json。
+  - 2026-11-30 Slack真机到达登录页，飞书邮箱IMAP只读预检未通过，在提交Slack密码前停止。原14项状态经过重启复验、测试账号已退出。报告artifacts/app-toggle-20261130-rh9tdp69/report/index.html。
+  - 2026-11-26 Zoom最新：Zoom尚未闭环：Google SSO身份验证受阻，上一会话验证组件明确报错，未进入后续启停及重连；正式1条，911单元另计。全部绑定及网络原值已恢复，长期基线仅退出。报告artifacts/zoom-device-delivery-20261126-sjskjomy/index.html。
+  - 2026-11-26最终：Teams的keti3weh完整USB真机用例通过，17项交付核验全部通过，原14项状态和临时账号均恢复，勿扰恢复原关闭值。906单元另行通过。手机重启后唯一USB通道恢复，旧遗留先由wbh0sn5d独立恢复；75asc8uq微软初始页面识别超时保留。报告artifacts/teams-device-delivery-20261126-uke2mnlc/index.html。其余13项未在本次重跑。
+  - 2026-11-25最新：Teams三轮实跑均未整条闭环。第一轮启停双态断言通过、重连前导航异常，随后独立恢复及注销通过；第二轮SpringBoard保护失败但自动清理通过；最新一轮18时18分CoreDevice连接失效先于身份超时，当前armed及临时用户保留。891单元通过。物理USB存在，配对层仅Network/en0；管理员kickstart被SIP拒绝，正常TERM修复当前待系统认证，未宣布修复成功。报告artifacts/teams-device-delivery-20261125-cptfd6sh/index.html。
+  - 2026-11-25 17时最新：重启后tjfmj1pv先受安全拒绝，随后原Runner直接启动success；txfdih2e免安装进入Running tests，当前真机为XCTest输入iPhone密码提示，最终自动化模式超时。已请求手机端授权，无新注册或Teams绑定，记录restored；旧PPQ不是本轮最新卡点。
+  - 2026-11-25 14时最新：蜂窝验证反馈后wi7k7pwm免安装仍未准入，当前截图Wi-Fi图标可见；清除旧采集后的PPQ新日志两次-1005连接中断。已请求保持Wi-Fi和VPN关闭；Xcode仅Personal Team，官方离线描述文件备选未执行。未注册用户或写Teams绑定，原绑定restored。
+  - 2026-11-25 13时22分最新：用户信任及在线验证反馈后，nneg_j9a免安装仍未准入；13时20分真机确认Loona欢迎页。Console限定采集显示WDA描述文件仍需网络验证，Apple PPQ授权接口连续三次-1005连接中断，已请求纯蜂窝验证；没有新注册、Teams绑定或UI通过。日志摘录明确标注未导出原始logarchive。
+  - 2026-11-25 13时08分最新：nyo8xv0u免安装仍被iOS拒绝，Xcode真机截图实际显示无法验证App并要求联网验证开发者；当前VPN已连接，底层网络或服务原因未定。原产物本地签名与描述文件检查通过，手机在线验证未通过。已请求换网络验证，未新建账号或写Teams绑定。
+  - 2026-11-25最新：uoz7zpq5免安装启动提示Runner未安装，原设备摘要匹配；已恢复原构建部署并核对版本，当前安装仍受iOS安全拒绝。等待这份安装信任确认后免安装续跑，未注册临时用户或写Teams绑定。
+  - 2026-11-25 Teams定向：临时注册及重连模式实现、884单元和收码预检通过；新模式尚未真机执行，普通及免安装启动均被iOS以原Runner信任拒绝。旧绑定记录restored，没有新注册或Teams写入。报告artifacts/teams-closure-20261125-pz4o7ybt/index.html。
+  - 2026-11-25目录修复后：itvekt6b原To Do绑定恢复通过，当前绑定restored。原生设置入口修复及871单元通过；两次正式续验在邮箱登录前置明确请求失败，后7项未执行，无新增启停通过。当前登录基线未建立，根因未定。报告artifacts/app-toggle-recheck-20261125-e2d4mx2x/index.html。
+  - 2026-11-25：WDA及Loona前台正常，受控重登核对原用户；目录一次重试仍超时，实际重启回欢迎页。To Do仍armed，本轮新增启停业务和通过均为0；根因未定。累计结果沿用11月24日5通过、8异常、1受阻。报告artifacts/app-toggle-recheck-20261125-f3nv6ww8/index.html。
+  - 2026-11-24最新：WDA描述文件续期后成功准入；To Do回调及身份已核验但应用目录超时，恢复义务仍armed，最新独立恢复因飞书前台停止。Gmail弹层仍空白；870单元通过。报告artifacts/app-toggle-recheck-20261124-1l5sdti4/index.html。
+  - 历史时点（系统授权后续验）：WDA多次准入成功，5通过、8异常、1授权受阻；当时14项业务原状态与临时VPN关闭原值均恢复。网络调节器关闭、Wi-Fi已连，Google官方页仍停止响应。Slack客户端专用密码认证被拒、用户选择稍后更新。完整单元860通过。历史报告artifacts/app-toggle-recheck-20261124-ltm2ru14/index.html。
+  - 2026-11-24重新直连后，实际USB与CoreDevice有线已确认且手机解锁；最新两轮WDA启动不再出现证书拒绝，改为XCTest启用UI自动化模式超时。已请求核对手机系统授权，未发起新业务。853单元通过独立统计；UI仍5通过、8异常、1未执行，Contacts义务armed。当前报告artifacts/app-toggle-recheck-20261124-ptjy8icl/index.html。
+  - 前一时点CoreDevice及物理USB枚举未发现可用测试连接，已请求重新直连。证书在线检查正面、用户已反馈手动WDA打开后退出，不能重复当作尚未提供。业务仍5通过、8异常、1未执行，Contacts义务armed，报告artifacts/app-toggle-recheck-20261124-futzn_qb/index.html。
+  - 2026-11-24持续专用续验后为5通过、8异常、1未执行。Drive遗留已独立恢复，当前Contacts记录armed；其后应用目录请求超时和WDA安全拒绝分别阻塞恢复与业务准入。848单元通过不能替代UI，见artifacts/app-toggle-recheck-20261124-r31ilow7/index.html。
+  - 2026-11-24手机网络调整后续验为5通过、7异常、2未执行。Slack原收尾失败后已同一用户独立恢复；当前Drive恢复记录armed，不能声称全量基线已恢复。报告及已审查截图见artifacts/app-toggle-recheck-20261124-7zc7ifnq/index.html。846单元通过另行统计。
+  - 2026-11-24启停专项尚未全量验收。最新有效结果2通过、3未通过、5异常、1授权受阻及3未执行；全部14项初始状态已恢复，源码修复不改变历史UI结果。Google白屏现场截图及Allure见artifacts/app-toggle-acceptance-20261124-1kp208cl/index.html。
+  - 2026-11-23邮箱网络专项：12条分批真机闭环通过（6条物理断网＋6条明确超时）。 历史发码前置和改密恢复页面未确认仍有原始记录，独立恢复只解除账号义务，不改写失败结果。
+  - 11月23日注册专项最新四例及上批独立恢复共5条全部通过，清理记录为空、最终欢迎页已核验。历史设置导航超时、验证码框缺失、密码原生输入为空及其清理异常均保留；最后一项有真实即时原图，底层间歇原因仍待观察。
+  - 个人档案切后台／杀进程：此前在临时注册前置受阻；现注册主链路已验收且恢复义务已解除，但不能推断草稿业务也已通过，仍待本组独立真机续验。
+  - 设备设置用例：旧批次异常发生在独立邮箱登录前置；后续纯UI邮箱登录及设置基础链路三条正式用例均已通过，该设备设置用例尚未重新验收。早先走查仍观测到设备连接要求，其余旧批次依赖跳过项待单独续跑。
+completed_this_run:
+  - 2026-11-26：Teams完整授权、启停双态及幂等、重进和重启、断开重连与持久化、其他13项隔离、全14项恢复及临时账号注销和邮箱复用全部通过；仅计1条完整UI用例，非906条UI用例。相关Teams和当前WDA组已移入resolved_groups，历史异常未改写。
+  - 2026-11-25目录修复后的To Do独立恢复已通过，完整14项原状态与重启保持已核验；原业务失败保留。原生设置入口单次导航及完整871单元通过；当前登录请求失败，尚未新增启停通过。
+  - 2026-11-24当前仍为5项真机完整启停通过，To Do授权回调及账号核验通过但启停尚未开始；Gmail原义务独立恢复，不改变业务失败。To Do当前仍armed。目录恢复有界重试代码及完整870单元通过。
+  - 历史启停阶段5项闭环通过为ClickUp、Outlook Mail、Outlook Calendar、Outlook People、其他邮箱；各自包含自然恢复。其余九项及当前Drive全局恢复义务仍未完成，不以独立恢复或源码修复替代原用例通过。
+  - 2026-11-24启停专项仅ClickUp和其他邮箱两项真实通过，覆盖双态重进和重启、身份及状态隔离、最终恢复。842单元通过单独统计，不代表其余十二项UI已验收。
+  - 2026-11-23邮箱网络专项：12条分批真机闭环通过（6条物理断网＋6条明确超时）。 原网络及原密码均恢复，注册账号已注销，未遗留账号义务；历史异常保留，间歇原因仍需观察。报告为artifacts/email-network-20261123-50xq4uri/index.html。
+  - 2026-11-23注册专项：8／12／16位完整注册、同一身份退出重登、重启保持、自动注销及邮箱复用，另有首次会话直接重启，连同原候选密码续接、同身份重登及最终清理，共5条分批实际通过（四例为最后完整批次，恢复为上批独立通过）。666单元通过，最终欢迎页已核验，注册恢复记录为空。报告为artifacts/registration-retry-20261123-w3rou0uc/index.html。
+  - 邮箱登录、用户身份、重启保持、退出重登与最终退出，六模块设置菜单，以及六项系统设置已通过纯UI正式续验，共三条；普通UI不以提供业务API配置为前置。旧批次其他依赖用例尚未统一重跑。
+  - 用户已确认旧AI助手控制入口移除，相关测试、页面操作及定位器已删除；系统设置按当前六项维护。
+  - 应用管理首次走查出现请求超时；新登录态复验十四项正式服务目录全部通过，根因尚未确定，保留最初截图。
+  - 注册验证码连续点击后完成注册、重启、同一身份重登、注销及邮箱可复用核验，真机正式用例通过。
+  - 初始WDA证书阻塞通过用户信任确认及重新构建恢复；已成功创建真机UI会话。
+resolved_groups:
+  - id: MICROSOFT-TODO-UI
+    title: Microsoft To Do授权、启停及断开重连
+    scenarios: [个人微软测试身份, 双态启停及幂等, 双态重进和重启, 断开重连, 重连后持久化, 十四项恢复及退出]
+    status: 2026-11-30真机业务断言通过，前台中断后的原状态恢复由独立真机复验通过
+    source: artifacts/app-toggle-20261130-fslc_2wx/todo-independent-restore.json
+  - id: SLACK-UI
+    title: Slack自动收码、启停及断开重连
+    scenarios: [指定测试工作区, 自动收取本轮飞书邮箱确认码, Loona账号身份, 启停与重启保持, 断开重连, 十四项恢复与退出]
+    status: 2026-11-30分两轮真机验收通过，首次正式批次验证收码和启停，定向续验验证重连持久化及全部初始状态恢复
+    source: artifacts/slack-email-console-2ykzqnks/slack-reconnect-observations.json
+  - id: ZOOM-UI
+    title: Zoom邮箱登录、启停及断开重连
+    scenarios: [Zoom邮箱密码登录, 只读IMAP自动收码, Loona权限回调和账号验证, 双态启停及幂等, 重进和重启, 断开重连, 十四项恢复]
+    status: 2026-11-30真机完整通过；首次登录自动收取并提交邮件验证码，重连复用已有Zoom会话；核对14项恢复及测试账号退出
+    source: artifacts/zoom-email-console-ajj4687h/zoom-email-closure.json
+  - id: TEAMS-UI
+    title: Teams完整启停与断开重连
+    scenarios: [独立注册基线, 预期微软身份, 双态启停及幂等, 双态重进和重启, 断开重连, 重连后持久化, 全十四项恢复, 临时账号注销及邮箱复用]
+    status: 2026-11-26独立USB真机完整闭环通过，17项交付核验通过，906单元单独统计
+    source: artifacts/teams-device-delivery-20261126-uke2mnlc/index.html
+  - id: WDA-CURRENT-ADMISSION
+    title: 当前USB和WDA准入已恢复并实测
+    scenarios: [唯一USB通道, WDA实际就绪, 原测试义务恢复, Teams完整复验]
+    status: 手机重启后USB及wired已核验；10次抽样和完整用例通过；未独立确定底层根因，不保证未来永不掉线
+    source: artifacts/teams-device-delivery-20261126-uke2mnlc/evidence/after-phone-reboot-proof.json
+excluded:
+  - 旧AI助手控制入口已由用户确认移除，不作为待补功能
+  - 实体硬件搜索、配对、SN、电量、充放电与性能测试已移除
+  - 独立Google Docs已取消
+  - 电脑同屏和在线更新按原约定暂缓

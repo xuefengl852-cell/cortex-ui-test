@@ -1,0 +1,25 @@
+login:
+  account: ""
+  password_keychain_service: ""
+
+registration:
+  account: ""
+  verification_code: ""
+  password_keychain_service: ""
+
+password_reset:
+  account: ""
+  verification_code: ""
+  new_password: ""
+
+verification_email:
+  address: ""
+  host: imap.feishu.cn
+  port: 993
+  mailbox: INBOX
+  keychain_service: loona-ui-test-feishu-imap
+  sender_contains: ""
+  subject_contains: ""
+  code_pattern: '(?<!\d)(\d{6})(?!\d)'
+  timeout_seconds: 120
+  poll_interval_seconds: 5

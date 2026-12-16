@@ -1,0 +1,11 @@
+variant: cn
+
+invalid:
+  email: invalid-email
+  password: wrong-password-for-ui-validation
+
+expected:
+  welcome_title: 欢迎
+
+# 国内版认证流程后续实现时，将公开测试数据保存在本文件。
+# 真实账号数据写入同目录下的 auth.local.yaml。

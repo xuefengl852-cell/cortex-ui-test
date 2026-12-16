@@ -1,0 +1,15 @@
+pytest_plugins = (
+    "tests.fixtures.appium_fixtures",
+    "tests.fixtures.auth_fixtures",
+    "tests.fixtures.email_auth_fixtures",
+    "tests.fixtures.third_party_auth_fixtures",
+    "tests.fixtures.app_connection_fixtures",
+    "tests.fixtures.app_toggle_fixtures",
+    "tests.fixtures.binding_api_fixtures",
+    "tests.fixtures.data_fixtures",
+    "tests.fixtures.page_fixtures",
+    "tests.fixtures.profile_fixtures",
+    "tests.fixtures.settings_fixtures",
+    "tests.fixtures.onboarding_fixtures",
+    "tests.hooks.allure_hooks",
+)

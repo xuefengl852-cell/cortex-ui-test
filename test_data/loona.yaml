@@ -1,0 +1,6 @@
+smoke:
+  screenshot_name: loona-home-screen
+  failure_message: Loona did not open in the native iOS context
+
+# Add environment-independent business test data below. Device IDs, bundle IDs,
+# signing teams, and secrets belong in .env or config/ios.yaml instead.

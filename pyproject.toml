@@ -1,0 +1,51 @@
+[project]
+name = "mobile-ui-automation"
+version = "0.1.0"
+description = "Pytest + Appium + Allure mobile UI automation with Page Object Model"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "Appium-Python-Client>=6.0,<7",
+  "allure-pytest>=2.15,<3",
+  "openpyxl>=3.1,<4",
+  "Pillow>=11,<13",
+  "pytest>=9,<10",
+  "pytest-xdist>=3.8,<4",
+  "python-dotenv>=1.1,<2",
+  "PyYAML>=6,<7",
+]
+
+[dependency-groups]
+dev = [
+  "ruff>=0.14,<1",
+]
+
+[tool.pytest.ini_options]
+addopts = [
+  "-ra",
+  "--strict-markers",
+  "--alluredir=artifacts/allure-results",
+  "--clean-alluredir",
+]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "smoke: minimal environment and app launch verification",
+  "ios: tests that require an iOS device or simulator",
+  "auth: login, registration, and password reset tests",
+  "profile: logged-in profile, account details, and avatar tests",
+  "settings: logged-in screen mirroring, app management, profile, device, and system settings tests",
+  "onboarding: refactored product tutorial from the formal settings entry",
+  "global_app: tests for the global Loona bundle",
+  "requires_auth_data: tests that need private data from auth.local.yaml",
+  "sensitive: tests that must not attach screenshots or page XML to reports",
+  "manual_auth: real provider authentication requires an approved identity and human verification",
+  "auth_boundary: long-running measured email authentication time boundaries",
+  "binding_api: unattended regression requiring the agreed non-production binding test API",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

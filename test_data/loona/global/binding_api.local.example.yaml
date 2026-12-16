@@ -1,0 +1,41 @@
+# 复制为 binding_api.local.yaml；真实令牌留在环境变量或钥匙串。
+# bff 是已发布的正常接口；binding_api 是 docs/BINDING_TEST_API.openapi.yaml 提议的测试接口，
+# 目前未确认后端已经实现或部署。两个 base_url 均不得猜测成线上地址。
+bff:
+  base_url: ""
+  user_id: ""
+  app_version: ""
+  language: zh-Hans
+  # 有预先取得的用户会话时填写区域；否则正常邮箱登录后从响应头获取。
+  region: ""
+  token_env: LOONA_BFF_ACCESS_TOKEN
+  timeout_seconds: 10
+
+binding_api:
+  base_url: ""
+  environment_id: ""
+  user_id: ""
+  # mock 为受控 provider，real 为后端保存的真实授权；报告必须保留此区别。
+  provider_mode: mock
+  token_env: LOONA_BINDING_API_TOKEN
+  keychain_service: ""
+  keychain_account: ""
+  timeout_seconds: 10
+  ttl_seconds: 1800
+  # 这里只填后端维护的凭据引用，不填 Google token 或邮箱授权码。
+  credential_aliases:
+    Gmail: ""
+    Google Calendar: ""
+    Google Contacts: ""
+    Google Drive: ""
+    Notion: ""
+    其他邮箱: ""
+  # 来自 BFF 账户明细的已核验 authorized_account，可能不等于 SSO 登录邮箱。
+  # App 面板的显示邮箱继续在 app_management.local.yaml 中管理。
+  expected_identities:
+    Gmail: ""
+    Google Calendar: ""
+    Google Contacts: ""
+    Google Drive: ""
+    Notion: ""
+    其他邮箱: ""

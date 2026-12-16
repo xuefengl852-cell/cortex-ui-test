@@ -1,0 +1,12 @@
+# 复制为 third_party_auth.local.yaml，真实用户 ID 不提交 Git。
+# 不在这里存 Apple 密码、Face ID、验证码或 OAuth 令牌。
+manual_wait_seconds: 180
+providers:
+  apple:
+    # 当前 Apple ID 获得测试许可并完成首次身份核验后启用。
+    enabled: false
+    expected_user_id: ""
+  google:
+    # 启用 --automated-google 前填写首次核验所得的 Loona 数字用户 ID。
+    enabled: false
+    expected_user_id: ""

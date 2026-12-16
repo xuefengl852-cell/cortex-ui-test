@@ -1,0 +1,15 @@
+variant: global
+
+invalid:
+  email: invalid-email
+  password: wrong-password-for-ui-validation
+
+expected:
+  welcome_title: 欢迎
+  login_title: 邮箱登录
+  registration_title: 账户注册
+  password_reset_title: 重置密码
+  agreement_required_message: 请阅读并同意 用户协议 和 隐私政策
+
+# 真实邮箱、密码和验证码写入同目录下的 auth.local.yaml。
+# auth.local.yaml 已加入 .gitignore，不会上传到 Gitea。

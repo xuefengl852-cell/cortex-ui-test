@@ -1,0 +1,201 @@
+openapi: 3.0.3
+info:
+  title: Loona 非生产绑定测试接口提议
+  version: '1'
+  description: |
+    待 user_center/loonadm 实现的接口契约，不是当前已部署能力。
+    仅非生产环境、专用测试用户及测试角色可访问，普通 App 用户令牌不得访问。
+    服务端凭据留在保管库，响应不得包含 access_token、refresh_token、client_secret 或授权码。
+    每次运行绑定独立所有权，TTL 到期自动清理；清理不得撤销其他应用或账户的共享授权。
+    同一用户/服务串行租期，并发或预存外部绑定返回 409，不能覆盖原记录。
+security:
+  - testRoleBearer: []
+paths:
+  /test-support/v1/capabilities:
+    get:
+      summary: 只读核对实际环境及支持的操作
+      responses:
+        '200':
+          description: 必须真实反映部署配置，禁止生产环境伪报 test
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [contract_version, environment, environment_id, provider_modes, services, operations]
+                properties:
+                  contract_version: {type: string, enum: ['1']}
+                  environment: {type: string, enum: [test, staging]}
+                  environment_id: {type: string, minLength: 1}
+                  provider_modes:
+                    type: array
+                    items: {type: string, enum: [mock, real]}
+                  services:
+                    type: array
+                    items: {$ref: '#/components/schemas/Service'}
+                  operations:
+                    type: array
+                    items: {type: string, enum: [prepare, query, probe, cleanup, inject_fault]}
+        default: {$ref: '#/components/responses/Rejected'}
+  /test-support/v1/runs:
+    post:
+      summary: 以测试端已登记 UUID 创建幂等租期
+      description: 同 ID 同参数可重复；异参冲突。已清理 ID 必须拒绝重新创建，防止延迟应答后复活。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - {$ref: '#/components/schemas/Owner'}
+                - type: object
+                  required: [ttl_seconds]
+                  properties:
+                    ttl_seconds: {type: integer, minimum: 60, maximum: 3600}
+      responses:
+        '200': {$ref: '#/components/responses/Owner'}
+        default: {$ref: '#/components/responses/Rejected'}
+  /test-support/v1/runs/{run_id}/binding:
+    parameters:
+      - {$ref: '#/components/parameters/RunId'}
+    put:
+      summary: 准备属于本轮的绑定，使用实际业务关系与后端凭据引用
+      description: |
+        先锁定用户/服务并核对无外部绑定；不能直接改 App 内存或伪造 BFF 返回。
+        引用必须已属于相同环境、用户和服务，且满足真实业务权限。
+        已连接返回 409；UI 断开后允许重新准备同一逻辑绑定。清理或过期的 run 不再接受写入。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credential_alias, expected_unbound]
+              properties:
+                credential_alias: {type: string, minLength: 1}
+                expected_unbound: {type: boolean, enum: [true]}
+      responses:
+        '200': {$ref: '#/components/responses/Binding'}
+        default: {$ref: '#/components/responses/Rejected'}
+    get:
+      summary: 读取本轮逻辑绑定，包括由 UI 断开后的 disconnected 状态
+      responses:
+        '200': {$ref: '#/components/responses/Binding'}
+        default: {$ref: '#/components/responses/Rejected'}
+  /test-support/v1/runs/{run_id}/probe:
+    parameters:
+      - {$ref: '#/components/parameters/RunId'}
+    post:
+      summary: 通过当前真实业务凭据执行非破坏性 provider 探测
+      description: |
+        real 必须实际调用对应 provider 的只读能力，不以数据库 AUTHORIZED 状态代替探测成功。
+        mock 必须经过实际服务中的受控 provider 适配器。探测不发邮件、不创建文档。
+        过期刷新后返回实际刷新计数；重复探测不得重复刷新。撤销或缺权限不得自动升级或交互授权。
+      responses:
+        '200': {$ref: '#/components/responses/Binding'}
+        default: {$ref: '#/components/responses/Rejected'}
+  /test-support/v1/runs/{run_id}/fault:
+    parameters:
+      - {$ref: '#/components/parameters/RunId'}
+    post:
+      summary: 仅 mock provider 注入本轮凭据故障
+      description: 不得吊销真实共享授权。客户端专项仅用于四项 Google 服务；其他提供商不默认套用其语义。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fault]
+              properties:
+                fault: {type: string, enum: [access_token_expired, grant_revoked, insufficient_scope]}
+      responses:
+        '200': {$ref: '#/components/responses/Binding'}
+        default: {$ref: '#/components/responses/Rejected'}
+  /test-support/v1/runs/{run_id}/cleanup:
+    parameters:
+      - {$ref: '#/components/parameters/RunId'}
+    post:
+      summary: 幂等清理并建立墓碑，覆盖未知创建应答和从未创建的 ID
+      description: |
+        验证请求的用户/服务/模式与测试角色权限及已有 run 所有权一致。
+        即使创建从未落库，也应返回明确清理回执并建立墓碑，阻止延迟 create/prepare 复活。
+        所有操作与清理串行化；墓碑保留至少超过最大请求排队时间和 TTL。
+        仅删除 owner_run_id 的记录及临时副作用，不删除别的账户，不吊销原有共享 provider grant。
+        只有真正清理完成才回 cleaned=true；失败保留恢复义务并返回错误。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Claim'}
+      responses:
+        '200':
+          description: 已确认清理；重复同一请求也返回同样所有权回执
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/Owner'}
+                  - type: object
+                    required: [cleaned, foreign_bindings_unchanged]
+                    properties:
+                      cleaned: {type: boolean, enum: [true]}
+                      foreign_bindings_unchanged: {type: boolean, enum: [true]}
+        default: {$ref: '#/components/responses/Rejected'}
+components:
+  securitySchemes:
+    testRoleBearer: {type: http, scheme: bearer}
+  parameters:
+    RunId:
+      name: run_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  schemas:
+    Service:
+      type: string
+      enum: [Gmail, Google Calendar, Google Contacts, Google Drive, Notion, 其他邮箱]
+    Claim:
+      type: object
+      required: [user_id, service, provider_mode]
+      properties:
+        user_id: {type: string, pattern: '^[0-9]{8,32}$'}
+        service: {$ref: '#/components/schemas/Service'}
+        provider_mode: {type: string, enum: [mock, real]}
+    Owner:
+      allOf:
+        - {$ref: '#/components/schemas/Claim'}
+        - type: object
+          required: [run_id]
+          properties:
+            run_id: {type: string, format: uuid}
+    Binding:
+      allOf:
+        - {$ref: '#/components/schemas/Owner'}
+        - type: object
+          required: [owner_run_id, binding_id, identity, state, enabled, refresh_count]
+          properties:
+            owner_run_id: {type: string, format: uuid}
+            binding_id: {type: string, minLength: 1}
+            identity: {type: string, minLength: 1, description: 实际 authorized_account，不是猜测的显示名}
+            state: {type: string, enum: [connected, disconnected, expired, revoked, insufficient_scope]}
+            enabled: {type: boolean}
+            refresh_count: {type: integer, minimum: 0}
+  responses:
+    Owner:
+      description: 已验证本轮用户、服务、模式及 UUID
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Owner'}
+    Binding:
+      description: 不含 OAuth 原始凭据的实际绑定回执
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Binding'}
+    Rejected:
+      description: 未认证、生产禁用、资源冲突、不支持或执行失败；不可把异常降级为成功
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code: {type: string, description: 固定错误码，不返回凭据或私有响应正文}

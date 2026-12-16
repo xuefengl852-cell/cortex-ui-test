@@ -1,0 +1,94 @@
+# 复制为 app_management.local.yaml 后填写账号和 macOS 钥匙串服务名。本地文件已被 Git 忽略。
+services:
+  Gmail:
+    username: ""
+    password_keychain_service: ""
+  Google Calendar:
+    username: ""
+    password_keychain_service: ""
+  Google Drive:
+    username: ""
+    password_keychain_service: ""
+  Google Contacts:
+    username: ""
+    password_keychain_service: ""
+  Slack:
+    username: ""
+    password_keychain_service: ""
+    # 填写已人工确认的Loona账户面板Slack用户名，不从登录邮箱前缀猜测。
+    expected_account_label: ""
+    # 专用测试工作区网址，例如 test-team.slack.com；缺少时不猜测。
+    workspace: ""
+    # 只读取该Slack账号本轮新到达的确认码；专用密码保存在本机钥匙串，不填这里。
+    verification_email:
+      enabled: false
+      address: ""
+      host: imap.feishu.cn
+      port: 993
+      mailbox: INBOX
+      keychain_service: loona-ui-test-slack-feishu-imap
+      timeout_seconds: 120
+      poll_interval_seconds: 5
+  Notion:
+    username: ""
+    password_keychain_service: ""
+    # Google SSO 模式填写该专用 Google 身份的凭据；工作区权限仍须单独核验。
+    account_type: google
+    # 填写本人批准的专用测试工作区完整显示名称，包括可访问性标签中的图标。
+    workspace: ""
+    # all 允许提交该工作区当前勾选的页面。工作区留空或不匹配时保留选择页。
+    page_scope: ""
+  Outlook Mail:
+    # 明确工作/学校账号填 work，个人账号填 personal。
+    account_type: ""
+    username: ""
+    password_keychain_service: ""
+  Outlook Calendar:
+    account_type: ""
+    username: ""
+    password_keychain_service: ""
+  Outlook People:
+    account_type: ""
+    username: ""
+    password_keychain_service: ""
+  Microsoft Teams:
+    # 需要具有 Teams 权限的专用组织账号，不能默认复用个人 Outlook 账号。
+    username: ""
+    password_keychain_service: ""
+  Microsoft To Do:
+    username: ""
+    password_keychain_service: ""
+  ClickUp:
+    username: ""
+    password_keychain_service: ""
+    workspace: ""
+  Zoom:
+    # 使用邮箱密码登录填 email，通过 Google 登录填 google。
+    account_type: "email"
+    username: ""
+    # 钥匙串保存独立 Zoom 密码；Google 模式才使用 Google 密码。
+    password_keychain_service: ""
+    verification_email:
+      # 邮箱密码模式的自动收码，address 必须与 Zoom 登录邮箱一致。
+      enabled: false
+      address: ""
+      host: ""
+      port: 993
+      mailbox: INBOX
+      keychain_service: loona-ui-test-zoom-imap
+      timeout_seconds: 95
+      poll_interval_seconds: 5
+  其他邮箱:
+    username: ""
+    # 钥匙串保存邮箱客户端授权码。
+    password_keychain_service: ""
+    # 自动识别模式由 App 推断服务器，不填写下面的手动服务器参数。
+    account_type: auto
+    imap:
+      host: ""
+      port: 993
+      ssl: true
+    smtp:
+      host: ""
+      port: 465
+      ssl: true

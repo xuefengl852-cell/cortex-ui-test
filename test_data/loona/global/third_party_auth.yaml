@@ -1,0 +1,9 @@
+# 系统真实认证需要人工配合；未配置预期身份不能计为登录成功。
+manual_wait_seconds: 180
+providers:
+  apple:
+    enabled: false
+    expected_user_id: ""
+  google:
+    enabled: false
+    expected_user_id: ""

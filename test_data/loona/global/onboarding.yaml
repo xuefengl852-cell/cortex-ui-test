@@ -1,0 +1,60 @@
+# 本期真机走查：2026-11-20，国际版，中文界面。不是国内版已验证数据。
+schema_version: 1
+entry: 产品使用引导
+step_count: 5
+carousel_return_page: 1  # 离开内容页再返回时，卡片恢复第一张，不沿用旧页码。
+steps:
+  - index: 0
+    title: "认识 Loona，\n你的桌面 AI 助手"
+    description: 面向 Loona，直接说出你的需求。无需唤醒词，交流就像聊天一样自然。
+    button: 下一步
+    progress: null
+    has_back: true  # 最新回看首屏提供返回设置菜单的入口。
+  - index: 1
+    title: 邮件太多？让Loona帮你抓重点
+    description: 连接常用邮箱，让 Loona 帮你提炼重点、跟进截止日期、撰写回复、分类整理，轻松处理日常邮件。
+    button: 下一步
+    progress: 1 / 4
+    has_back: true
+    cards:
+      - title: 快速查找
+        description: 示例：“帮我找一下客户上周发来的邮件。”
+      - title: 提炼重点
+        description: 示例：“帮我总结一下今天收到的邮件”
+      - title: 编辑并发送
+        description: 示例：“帮我回复客户，确认周五前交付产品。”
+  - index: 2
+    title: 日程繁杂？让 Loona 帮你安排
+    description: 连接常用日历，让 Loona 帮你创建和调整日程、邀请参与人、检查时间冲突，从容安排每一天。
+    button: 下一步
+    progress: 2 / 4
+    has_back: true
+    cards:
+      - title: 快速查找
+        description: 示例：“今天有哪些日程？”
+      - title: 规划日程
+        description: 示例：“根据大家的空闲时间，帮我安排一场会议。”
+      - title: 主动提醒
+        description: 不同来源的日程，让 Loona 帮你记、及时提醒。
+  - index: 3
+    title: 消息太多？让Loona帮你找关键
+    description: 连接常用消息工具，让 Loona 帮你查找消息、提炼重点、过滤无用消息、跟进重要事项，及时掌握工作动态。
+    button: 下一步
+    progress: 3 / 4
+    has_back: true
+    cards:
+      - title: 快速查找
+        description: 示例：“帮我找一下领导昨天在小组群里发的文件。”
+      - title: 编辑并发送
+        description: 示例：“帮我回复小组群里的消息。”
+  - index: 4
+    title: 多个工具协作，帮你完成复杂任务
+    description: 让已连接的邮件、日历和消息工具协作，围绕同一个目标汇总、整理信息。
+    button: 完成
+    progress: 4 / 4
+    has_back: true
+    examples:
+      - 多工具协作示例
+      - “结合日程和邮件，帮我整理今天的待办事项。”
+      - “汇总邮件和群消息，帮我梳理项目进展。”
+      - “结合日程、邮件和消息，帮我做好会议准备。”

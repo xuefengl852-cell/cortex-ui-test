@@ -1,0 +1,49 @@
+variant: global
+
+# 已经由当前真机界面确认的固定提示，不包含测试账号或凭据。
+messages:
+  credentials_required: 请先输入账户和密码
+  email_required: 请输入完整的邮箱地址
+  email_invalid: 邮箱格式不正确
+  duplicate_account: 该账号已存在
+  password_required: 请输入密码
+  password_confirmation_required: 请输入密码
+  password_length: 建议密码长度在8-16个字符
+  password_mismatch: 请确保两次输入的密码一致，且建议长度在8-16个字符
+  invalid_code: 验证码已失效，请重新发送
+  expired_code: 验证码已失效，请重新发送
+  credentials_rejected: 密码错误，请重试
+
+# 2026-11-05真机走查：改密页确认值为空按不一致提示，注册页仍提示请输入密码。
+messages_by_flow:
+  password_reset:
+    password_confirmation_required: 请确保两次输入的密码一致，且建议长度在8-16个字符
+
+# 未确认的密码复杂度保持空值。
+policy:
+  # 2026-11-05用户要求按当前App实际行为维护回归；历史要求保存在previous_user_rules。
+  # 边界仍须实际注册和改密验证，不能仅凭界面提示认定通过。
+  password_min_length: 8
+  password_max_length: 16
+  password_rule_description: null
+  verification_ttl_seconds: 300
+  resend_cooldown_seconds: 30
+  # 2026-11-11确认在首次发码有效期内重发时复用同一码。
+  resend_reuses_code_within_ttl: true
+  # 连续错密锁定仅用于邮箱登录。
+  max_incorrect_password_attempts: 5
+  password_lock_seconds: 600
+
+resilience:
+  network_failure_observation_seconds: 90
+  boundary_offset_seconds: 1
+  background_seconds: 3
+
+previous_user_rules:
+  password_min_length: 6
+  password_max_length: 18
+  resend_cooldown_seconds: 60
+
+observed_current_app:
+  password_length_hint: 8-16
+  resend_countdown_seconds: 30
